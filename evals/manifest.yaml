@@ -1,0 +1,11 @@
+version: 1
+cases:
+  - id: principles-tradeoff
+    skill: design-principles
+    checks: [reads_existing_rules, cites_principle_id, names_rejected_option]
+  - id: goals-guardrail
+    skill: project-goals
+    checks: [baseline, target, guardrail, measurement_method]
+  - id: research-falsification
+    skill: empirical-research
+    checks: [falsifiable_claim, cheapest_check, single_verdict, recorded_note]
