@@ -2,6 +2,14 @@
 
 Project-development skills for agents working inside a real repository.
 
+The design of this project is inspired by [Lauren Tan (@poteto)'s post about
+three elemental skills](https://x.com/poteto/status/2137630422595231887):
+`design-principles`, `project-goals`, and `empirical-research`. This repository
+is an independent implementation of that idea, maintained as Longred skills;
+it is not an official Poteto or Cursor pstack distribution. The three skills
+form a small decision loop, while the package and installation workflow follows
+Pixi/conda and `longred-skills`.
+
 This repository provides three independent skills and one optional checker:
 
 | Skill | Artifact | Purpose |
