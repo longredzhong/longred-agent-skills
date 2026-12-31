@@ -17,4 +17,5 @@ jobs:
           pixi-version: v0.84.2
           manifest-path: pixi.toml
       - run: pixi run test
+      - run: pixi run check
       - run: python tools/elemental.py --help
