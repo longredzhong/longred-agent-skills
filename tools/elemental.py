@@ -9,6 +9,33 @@ from pathlib import Path
 
 ID_RE = re.compile(r"^##+ ([PG])(\d+)\s+[—-]\s+.+$", re.MULTILINE)
 VERDICT_RE = re.compile(r"^\*\*Verdict:\*\*\s+(adopt|adapt|reject|ask)\s*$", re.MULTILINE | re.IGNORECASE)
+SLUG_RE = re.compile(r"[^a-z0-9]+")
+
+NOTE_TEMPLATE = """# Research: {title}
+
+- Date: {today}
+- Claim: <falsifiable claim with metric, expected movement, guardrail, and P/G IDs>
+- Principles: P<n>
+- Goals: G<n>
+- Threshold: <pre-registered adopt/adapt/reject threshold>
+- Method: `<exact command or query>`
+
+## Evidence
+
+### Observations
+
+- <measured fact>
+
+### Guardrails
+
+- <guardrail and measured result>
+
+### Interpretation
+
+- <what the evidence means>
+
+**Verdict:** <adopt|adapt|reject|ask>
+"""
 
 
 def find_file(root: Path, name: str) -> Path | None:
@@ -58,6 +85,24 @@ def init(root: Path) -> None:
     (root / "GOALS.md").write_text("# Project goals\n\nAdd measurable `### G<n> — Name` goals with Metric, Baseline, Target, Guardrail, and Method.\n", encoding="utf-8")
 
 
+def slugify(title: str) -> str:
+    return SLUG_RE.sub("-", title.lower()).strip("-") or "research"
+
+
+def research_new(root: Path, title: str) -> Path:
+    today = date.today().isoformat()
+    directory = root / "docs" / "research"
+    directory.mkdir(parents=True, exist_ok=True)
+    stem = f"{today}-{slugify(title)}"
+    path = directory / f"{stem}.md"
+    suffix = 2
+    while path.exists():
+        path = directory / f"{stem}-{suffix}.md"
+        suffix += 1
+    path.write_text(NOTE_TEMPLATE.format(title=title, today=today), encoding="utf-8")
+    return path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -66,9 +111,18 @@ def main() -> int:
         command.add_argument("root", type=Path)
     init_parser = sub.add_parser("init")
     init_parser.add_argument("root", type=Path)
+    research_parser = sub.add_parser("research")
+    research_actions = research_parser.add_subparsers(dest="action", required=True)
+    new_parser = research_actions.add_parser("new")
+    new_parser.add_argument("title")
+    new_parser.add_argument("root", type=Path)
     args = parser.parse_args()
     if args.command == "init":
         init(args.root)
+        return 0
+    if args.command == "research":
+        path = research_new(args.root, args.title)
+        print(f"Wrote {path}")
         return 0
     errors = check(args.root)
     if errors:
